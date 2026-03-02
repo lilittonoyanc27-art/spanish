@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Արտասանության Մարզիչ</title>
+    <style>
+        :root {
+            --primary-red: #e31b23;
+            --accent-yellow: #ffcd00;
+            --dark: #2d2d2d;
+            --white: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-yellow) 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #app-container {
+            background: var(--white);
+            width: 95%;
+            max-width: 500px;
+            border-radius: 30px;
+            border: 5px solid var(--dark);
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .header {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .char-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .char-img {
+            font-size: 80px;
+        }
+        .bubble {
+            background: #f9f9f9;
+            border: 2px solid var(--dark);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            line-height: 1.4;
+            position: relative;
+        }
+        .exercise-area {
+            background: #fffbe6;
+            border: 2px dashed var(--primary-red);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .word-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-red);
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+        .btn-main {
+            background: var(--accent-yellow);
+            border: 3px solid var(--dark);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--dark);
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-main:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 var(--dark);
+        }
+        .mic-btn {
+            background: var(--white);
+            border: 2px solid #ddd;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .mic-active {
+            background: #ffcccc;
+            border-color: var(--primary-red);
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .progress-text { font-size: 14px; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="header">
+        <span>Վարժություն <span id="ex-num">1</span>/9</span>
+        <span>A0 Մակարդակ</span>
+    </div>
+
+    <div class="char-box">
+        <div class="char-img">🎙️👩‍🏫</div>
+        <div class="bubble" id="instruction">Բարձրաձայն կարդացեք ձայնավորները՝ հստակ և դանդաղ։</div>
+    </div>
+
+    <div class="exercise-area">
+        <div class="word-display" id="target-words">a – e – i – o – u</div>
+        <div class="mic-btn" id="mic" onclick="toggleMic()">🎤</div>
+        <p style="font-size: 12px; color: #888;">Սեղմեք միկրոֆոնը և կարդացեք</p>
+    </div>
+
+    <button class="btn-main" onclick="nextStep()">ՀԱՋՈՐԴԸ ➡️</button>
+    <div class="progress-text" id="sub-info">Աշխատեք, որ յուրաքանչյուր հնչյուն լինի պարզ:</div>
+</div>
+
+<script>
+    const exercises = [
+        { 
+            num: 1, 
+            title: "Ձայնավոր հնչյուններ", 
+            words: "a – e – i – o – u", 
+            instr: "Բարձրաձայն կարդացեք ձայնավորները՝ հստակ և դանդաղ, առանց դրանց հնչողությունը փոխելու․",
+            info: "Կրկնեք մի քանի անգամ՝ յուրաքանչյուր հնչյունը պահելով կայուն։"
+        },
+        { 
+            num: 2, 
+            title: "Ձայնավորները բառերի մեջ", 
+            words: "casa, mesa, vino, solo, mucho", 
+            instr: "Կարդացեք բառերը՝ ուշադրություն դարձնելով բոլոր ձայնավորների հստակ արտասանությանը․",
+            info: "Կարդացեք ևս մեկ անգամ՝ ավելի դանդաղ։"
+        },
+        { 
+            num: 3, 
+            title: "Ռեդուկցիայի բացակայություն", 
+            words: "familia, teléfono, persona, amigo", 
+            instr: "Չթուլացնել անշեշտ ձայնավորները (o-ն չդարձնել «ա», e-ն չդարձնել «ի»)․",
+            info: "Արտասանեք բոլոր տառերը հավասար հստակությամբ։"
+        },
+        { 
+            num: 4, 
+            title: "Առանց շնչեղացման", 
+            words: "pan, papa, tapa, tomate, casa", 
+            instr: "Ուշադրություն դարձրեք p, t, k բաղաձայններին՝ առանց հավելյալ օդի․",
+            info: "Արտասանեք սկզբում դանդաղ, ապա՝ սովորական տեմպով։"
+        },
+        { 
+            num: 5, 
+            title: "H տառը", 
+            words: "hola, hotel, ahora, historia", 
+            instr: "Կարդացեք բառերը՝ չարտասանելով h տառը (այն համր է)․",
+            info: "Համոզվեք, որ h հնչյունը բացակայում է։"
+        },
+        { 
+            num: 6, 
+            title: "B և V տառերը", 
+            words: "boca – vino | vivir – beber", 
+            instr: "Արտասանեք b և v տառերը միանման (որպես թույլ «բ»)․",
+            info: "Իսպաներենում այս երկու տառերը հնչում են նույն կերպ։"
+        },
+        { 
+            num: 7, 
+            title: "Ռիթմ", 
+            words: "ma-no, ca-sa, a-mi-go", 
+            instr: "Արտասանեք բոլոր վանկերը մոտավորապես նույն ուժգնությամբ․",
+            info: "Պահպանեք հավասար և սահուն ռիթմ։"
+        },
+        { 
+            num: 8, 
+            title: "Նախադասություններ", 
+            words: "Hola. Me llamo Ana. Vivo en Armenia.", 
+            instr: "Կարդացեք նախադասությունները դանդաղ և հստակ․",
+            info: "Միացրեք բառերը սահուն խոսքի մեջ։"
+        },
+        { 
+            num: 9, 
+            title: "Ինքնաստուգում", 
+            words: "¡Muy bien!", 
+            instr: "Վերջին ստուգում․ Արդյո՞ք ձայնավորները հստակ են։ Չկա՞ փափկեցում։ Ռիթմը ճի՞շտ է։",
+            info: "Շնորհավորում եմ, դուք ավարտեցիք մարզումը:"
+        }
+    ];
+
+    let step = 0;
+    let isMicOn = false;
+
+    function nextStep() {
+        step++;
+        if (step < exercises.length) {
+            const ex = exercises[step];
+            document.getElementById('ex-num').innerText = ex.num;
+            document.getElementById('instruction').innerText = ex.instr;
+            document.getElementById('target-words').innerText = ex.words;
+            document.getElementById('sub-info').innerText = ex.info;
+            
+            // Сброс микрофона
+            isMicOn = false;
+            document.getElementById('mic').classList.remove('mic-active');
+        } else {
+            finish();
+        }
+    }
+
+    function toggleMic() {
+        isMicOn = !isMicOn;
+        const mic = document.getElementById('mic');
+        if (isMicOn) {
+            mic.classList.add('mic-active');
+        } else {
+            mic.classList.remove('mic-active');
+        }
+    }
+
+    function finish() {
+        document.getElementById('app-container').innerHTML = `
+            <div style="font-size:80px">🏆</div>
+            <h2>Գերազանց է, Լիլիթ:</h2>
+            <p>Դուք կատարեցիք բոլոր 9 վարժությունները:</p>
+            <p>Արտասանությունը լեզվի հիմքն է:</p>
+            <button class="btn-main" onclick="location.reload()">ՍԿՍԵԼ ՆՈՐԻՑ</button>
+        `;
+    }
+</script>
+
+</body>
+</html>
